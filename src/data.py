@@ -1,8 +1,10 @@
-import numpy as np
 from aeon.datasets import load_regression, load_classification
-
+import numpy as np
 import torch
+
 from torch.utils.data import Dataset
+from src.masking import geometric_mask
+
 
 def to_nwm(X):
     """aeon format -> (N, w, m) array + real length of each sample."""
@@ -53,3 +55,18 @@ class TSDataset(Dataset):
 
     def __getitem__(self, i):
         return self.X[i], self.y[i], self.mask[i]
+
+class PretrainDataset(Dataset): 
+    def __init__(self, X, y, lengths, r=0.15, lm=3):
+        self.X = torch.tensor(X, dtype=torch.float32)
+        self.pad = torch.tensor(real_steps_mask(X, lengths))
+        self.r, self.lm = r, lm 
+
+    def __len__(self):
+        return len(self.X)
+
+    def __getitem__(self, i):
+        x = self.X[i]
+        keep = torch.tensor(geometric_mask(*x.shape, r=self.r, lm=self.lm))
+        x_masked = x * keep 
+        return x_masked, x, keep, self.pad[i]

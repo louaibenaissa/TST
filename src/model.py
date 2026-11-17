@@ -55,14 +55,13 @@ class ModelConfig:
     name: str = "TST"
 
 
-class TST(nn.Module): 
-    def __init__(self, cfg: ModelConfig, m: int, max_len: int, n_out: int):
+class TSTEncoder(nn.Module):  
+    def __init__(self, cfg: ModelConfig, m: int, max_len: int):
         super().__init__()
         self.embedding = InputEmbedding(m, cfg.d_model, max_len, cfg.dropout, cfg.scale_embedding)
         self.layers = nn.ModuleList([BatchNormEncoderLayer(cfg.d_model, cfg.n_heads, cfg.d_ff, cfg.dropout) for _ in range(cfg.n_layers)])
         self.gelu = nn.GELU()
         self.dropout = nn.Dropout(cfg.dropout)
-        self.out_project = nn.Linear(cfg.d_model*max_len, n_out)
 
     def forward(self, x: torch.Tensor, mask):
         embedding = self.embedding(x)
@@ -70,10 +69,39 @@ class TST(nn.Module):
             embedding = layer(embedding, mask)
 
         embedding = self.dropout(self.gelu(embedding))
+        return embedding
+
+class TSTPretrain(nn.Module):
+    def __init__(self, cfg: ModelConfig, m: int, max_len: int):
+        super().__init__()
+        self.encoder = TSTEncoder(cfg, m, max_len)
+        self.recon_head = nn.Linear(cfg.d_model, m)
+
+    def forward(self, x:torch.Tensor, mask):
+        embedding = self.encoder(x, mask)
+        output = self.recon_head(embedding)
+        return output
+
+
+
+
+class TST(nn.Module): 
+    def __init__(self, cfg: ModelConfig, m: int, max_len: int, n_out: int):
+        super().__init__()
+        self.encoder = TSTEncoder(cfg, m, max_len)
+        self.out_project = nn.Linear(cfg.d_model*max_len, n_out)
+
+    def forward(self, x: torch.Tensor, mask):
+        embedding = self.encoder(x,mask)
         embedding = embedding * mask.unsqueeze(-1).float()
         embedding = embedding.reshape(embedding.size(0), -1)
         out = self.out_project(embedding)
         return out 
+
+
+        
+
+    
 
 
 
