@@ -1,9 +1,11 @@
+import math
+
 import torch 
 import torch.nn as nn 
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
-from src.utils import load_config, set_seed 
+from src.utils import load_config, set_seed, save_results 
 from src.data import load_dataset, TSDataset, normalize, fit_normalizer
 from src.model import ModelConfig, TST
 
@@ -25,7 +27,7 @@ train_loader = DataLoader(TSDataset(X_tr, y_tr, len_tr), batch_size=bs, shuffle=
 test_loader = DataLoader(TSDataset(X_ts, y_ts, len_ts), batch_size=bs)
 model = TST(model_cfg, m = X_tr.shape[2], max_len = X_tr.shape[1], n_out=1)
 
-optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["train"]["lr"])
+optimizer = torch.optim.RAdam(model.parameters(), lr=cfg["train"]["lr"])
 loss_fn = nn.MSELoss()
 
 def train_one_epoch(model, loader, optimizer, loss_fn):
@@ -51,4 +53,12 @@ def evaluate(model, loader):
         predictions, targets = torch.cat(predictions), torch.cat(targets)
         rmse = torch.sqrt(F.mse_loss(predictions, targets))
         return rmse.item()
+for epoch in range(cfg["train"]["epochs"]):
+    loss = train_one_epoch(model, train_loader, optimizer, loss_fn)
+    rmse = evaluate(model, test_loader)
+    if epoch%10 ==0 :
+        print(f"Epoch {epoch}, training_loss : {math.sqrt(loss)}, rmse : {rmse}")
+
+save_results(cfg, {"test_rmse": rmse})
+
 
