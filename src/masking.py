@@ -1,5 +1,5 @@
 import numpy as np
-
+import torch
 def geometric_mask(w, m, lm=3, r=0.15, rng=None):
     rng = rng or np.random.default_rng()
     p_m = 1/lm 
@@ -14,3 +14,6 @@ def geometric_mask(w, m, lm=3, r=0.15, rng=None):
                 keeping = not keeping 
     return mask
 
+def masked_mse(pred, x, keep, pad):
+    masked_real = ~keep & pad.unsqueeze(-1)
+    return torch.mean((pred[masked_real] - x[masked_real])**2)

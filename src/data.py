@@ -57,7 +57,7 @@ class TSDataset(Dataset):
         return self.X[i], self.y[i], self.mask[i]
 
 class PretrainDataset(Dataset): 
-    def __init__(self, X, y, lengths, r=0.15, lm=3):
+    def __init__(self, X, lengths, r=0.15, lm=3):
         self.X = torch.tensor(X, dtype=torch.float32)
         self.pad = torch.tensor(real_steps_mask(X, lengths))
         self.r, self.lm = r, lm 
@@ -68,5 +68,5 @@ class PretrainDataset(Dataset):
     def __getitem__(self, i):
         x = self.X[i]
         keep = torch.tensor(geometric_mask(*x.shape, r=self.r, lm=self.lm))
-        x_masked = x * keep 
+        x_masked = x * keep
         return x_masked, x, keep, self.pad[i]
