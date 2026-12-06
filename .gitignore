@@ -10,5 +10,4 @@ wheels/
 .venv
 
 # Downloaded datasets and training outputs (both are re-created by the code)
-data/
 runs/
