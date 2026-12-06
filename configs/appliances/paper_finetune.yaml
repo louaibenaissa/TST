@@ -1,0 +1,20 @@
+# PAPER PROTOCOL - fine-tuning (paper Table 1: 2.375), README command: whole training set,
+# constant lr, 200 epochs, test monitored every epoch; the paper reports the best test epoch.
+dataset: AppliancesEnergy
+task: regression
+seed: 0
+
+model:                    # must match paper_pretrain.yaml
+  d_model: 128
+  n_heads: 16
+  d_ff: 512
+  n_layers: 3
+  dropout: 0.1
+  scale_embedding: true
+
+train:
+  lr: 0.001
+  batch_size: 64
+  epochs: 200
+  grad_clip: 4.0
+  init_from: paper_pretrain   # runs/AppliancesEnergy/paper_pretrain/seed<N>/encoder.pt

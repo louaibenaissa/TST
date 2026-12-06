@@ -1,0 +1,27 @@
+# IMPROVED - pre-training: cosine lr decay over 200 epochs (the constant-lr loss is mostly flat
+# after ~150 of 700 epochs), fixed validation masks so the best epoch reflects the model, not the masks.
+dataset: BeijingPM25Quality
+task: regression
+seed: 0
+
+model:                    # paper Table 16 (unsupervised)
+  d_model: 128
+  n_heads: 8
+  d_ff: 256
+  n_layers: 3
+  dropout: 0.1
+  scale_embedding: true
+
+train:
+  lr: 0.001
+  batch_size: 128
+  epochs: 200
+  grad_clip: 4.0
+  val_ratio: 0.2          # same split as the fine-tuning runs (split_seed 0)
+  scheduler: cosine
+  min_lr: 1.0e-5
+  fixed_eval_masks: true
+
+masking:
+  r: 0.15
+  lm: 3

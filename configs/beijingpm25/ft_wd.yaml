@@ -1,0 +1,24 @@
+# IMPROVED - ft_cosine + weight decay 0.1. Over this 30-epoch cosine run, 0.1 alone would shrink the
+# weights to ~0.86 of their size (0.01, AdamW's usual default, only to ~0.99: no visible effect).
+dataset: BeijingPM25Quality
+task: regression
+seed: 0
+
+model:
+  d_model: 128
+  n_heads: 8
+  d_ff: 256
+  n_layers: 3
+  dropout: 0.1
+  scale_embedding: true
+
+train:
+  lr: 0.001
+  batch_size: 128
+  epochs: 30
+  grad_clip: 4.0
+  val_ratio: 0.2
+  scheduler: cosine
+  min_lr: 1.0e-5
+  weight_decay: 0.1       # decoupled (AdamW-style), on RAdam; not on biases / BatchNorm
+  init_from: cosine_pretrain

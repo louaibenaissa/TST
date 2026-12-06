@@ -1,0 +1,19 @@
+# PAPER PROTOCOL - supervised only (paper Table 1: 60.357).
+# Whole training set, constant lr, test monitored every epoch; the paper reports the best test epoch.
+dataset: BeijingPM25Quality
+task: regression
+seed: 0                   # overridden by --seed
+
+model:                    # paper Table 15 (supervised)
+  d_model: 64
+  n_heads: 8
+  d_ff: 256
+  n_layers: 3
+  dropout: 0.1            # Table 13
+  scale_embedding: true
+
+train:
+  lr: 0.001               # Table 13, constant
+  batch_size: 128
+  epochs: 100             # README supervised command
+  grad_clip: 4.0          # official code

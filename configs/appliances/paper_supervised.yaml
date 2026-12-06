@@ -1,0 +1,19 @@
+# PAPER PROTOCOL - supervised only (paper Table 1: 2.228).
+# Whole training set, constant lr, test monitored every epoch; the paper reports the best test epoch.
+dataset: AppliancesEnergy
+task: regression
+seed: 0                   # overridden by --seed
+
+model:                    # paper Table 15 (supervised)
+  d_model: 128
+  n_heads: 8
+  d_ff: 512
+  n_layers: 3
+  dropout: 0.1
+  scale_embedding: true
+
+train:
+  lr: 0.001
+  batch_size: 64          # official code default
+  epochs: 300             # the official code is still improving at 100 (README) on this dataset
+  grad_clip: 4.0

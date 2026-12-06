@@ -1,0 +1,22 @@
+# IMPROVED - supervised control for ft_cosine: same architecture and schedule, no pre-training.
+# Honest protocol: 20% of the training set held out, the reported test RMSE is at the best-val epoch.
+dataset: BeijingPM25Quality
+task: regression
+seed: 0
+
+model:                    # d_model 128: same as the fine-tuned models (Table 15 lists "64 (128)")
+  d_model: 128
+  n_heads: 8
+  d_ff: 256
+  n_layers: 3
+  dropout: 0.1
+  scale_embedding: true
+
+train:
+  lr: 0.001
+  batch_size: 128
+  epochs: 30
+  grad_clip: 4.0
+  val_ratio: 0.2
+  scheduler: cosine
+  min_lr: 1.0e-5
